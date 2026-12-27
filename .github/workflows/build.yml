@@ -1,0 +1,40 @@
+name: SugarGenerator Build
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - 'SugarGenerator_source.zip'
+      - '.github/workflows/build.yml'
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Projeyi indir
+        uses: actions/checkout@v4
+
+      - name: Java 21 kur
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+
+      - name: Gradle kur
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.10.2'
+
+      - name: ZIP dosyasını aç
+        run: unzip SugarGenerator_source.zip -d source
+
+      - name: Modu derle
+        working-directory: source/SugarGenerator
+        run: gradle build
+
+      - name: JAR dosyasını kaydet
+        uses: actions/upload-artifact@v4
+        with:
+          name: SugarGenerator
+          path: source/SugarGenerator/build/libs/*.jar
